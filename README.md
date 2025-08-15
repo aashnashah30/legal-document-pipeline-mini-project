@@ -6,9 +6,10 @@ This project scrapes legal PDFs, extracts and translates text, stores metadata i
 
 ```bash
 pip install requests beautifulsoup4 pdfplumber langdetect deep-translator
-
 npm install express sqlite3
-
+pip install -r requirements.txt
+npm install
+```
 Usage
 - Run run_pipeline.py to process PDFs and populate the database.
 - Start the Express server with:
@@ -22,3 +23,4 @@ Structure
 - package.json – Node.js dependencies
 
 This version reflects my current understanding of the task and can be refined further.
+
