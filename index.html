@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Legal Cases Viewer</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f4f6f8;
+      margin: 0;
+      padding: 2rem;
+    }
+    h1 {
+      color: #2c3e50;
+      text-align: center;
+    }
+    .search-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+    input[type="text"] {
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      width: 300px;
+      border: 1px solid #ccc;
+      border-radius: 5px 0 0 5px;
+      outline: none;
+    }
+    button {
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 0 5px 5px 0;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #2980b9;
+    }
+    .case {
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      padding: 1rem;
+      margin-bottom: 1rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .case strong {
+      color: #34495e;
+    }
+    .message {
+      text-align: center;
+      color: #888;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <h1>Legal Cases Viewer</h1>
+  <div class="search-container">
+    <input type="text" id="search" placeholder="Enter party name (e.g. Wipro)">
+    <button onclick="searchCases()">Search</button>
+  </div>
+  <div id="cases"></div>
+
+  <script>
+    function searchCases() {
+      const query = document.getElementById('search').value.trim();
+      const container = document.getElementById('cases');
+      container.innerHTML = '<p class="message">Loading cases...</p>';
+
+      fetch(`/api/cases?party=${encodeURIComponent(query)}`)
+        .then(res => {
+          if (!res.ok) throw new Error('Network response was not ok');
+          return res.json();
+        })
+        .then(data => {
+          container.innerHTML = '';
+          if (data.length === 0) {
+            container.innerHTML = `<p class="message">No cases found for "${query}".</p>`;
+          } else {
+            data.forEach(row => {
+              container.innerHTML += `
+                <div class="case">
+                  <strong>Party:</strong> ${row.party}<br>
+                  <strong>Case #:</strong> ${row.case_number}<br>
+                  <strong>Date:</strong> ${row.date}<br>
+                  <strong>Summary:</strong> ${row.summary}<br>
+                  <strong>AI Summary:</strong> ${row.ai_summary}
+                </div>
+              `;
+            });
+          }
+        })
+        .catch(err => {
+          container.innerHTML = '<p class="message">Error loading cases.</p>';
+          console.error('Fetch error:', err);
+        });
+    }
+
+    window.onload = () => {
+      document.getElementById('search').value = 'Wipro';
+      searchCases();
+    };
+  </script>
+</body>
+</html>
